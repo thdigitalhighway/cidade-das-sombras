@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Cidade das Sombras — MVP de RPG social vampírico. Dispute distritos, acumule sangue e influência." />
+  <title>Cidade das Sombras</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- ========== CRIAÇÃO DE PERSONAGEM ========== -->
+  <section id="screen-create" class="screen screen-create" aria-label="Criação de personagem">
+    <div class="create-atmosphere" aria-hidden="true"></div>
+    <div class="create-content">
+      <p class="brand-mark">Mundo das Trevas</p>
+      <h1 class="brand-title">Cidade das Sombras</h1>
+      <p class="brand-tagline">Nasça Cainita. Domine a noite.</p>
+
+      <form id="form-create" class="create-form" autocomplete="off">
+        <label class="field">
+          <span>Nome do Cainita</span>
+          <input type="text" id="input-name" name="name" maxlength="24" placeholder="Ex.: Cassius Vale" required />
+        </label>
+
+        <div class="create-actions">
+          <button type="submit" class="btn btn-primary">Despertar na Noite</button>
+          <button type="button" id="btn-quick-start" class="btn btn-ghost">Entrar Rápido (Teste)</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ========== HUB DO JOGO ========== -->
+  <section id="screen-hub" class="screen screen-hub hidden" aria-label="Hub do jogo">
+    <header class="hub-header">
+      <div class="hub-brand">
+        <h1>Cidade das Sombras</h1>
+        <p id="player-identity" class="player-identity"></p>
+      </div>
+      <div class="hub-tools">
+        <button type="button" id="btn-tutorial" class="btn btn-ghost btn-sm" title="Abrir tutorial">Tutorial</button>
+        <button type="button" id="btn-reset" class="btn btn-danger btn-sm" title="Apagar progresso">Recomeçar</button>
+      </div>
+    </header>
+
+    <div class="status-bar" id="status-bar">
+      <div class="stat blood-stat">
+        <div class="stat-label">
+          <span>Sangue</span>
+          <span id="blood-text">0 / 0</span>
+        </div>
+        <div class="blood-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="blood-bar-wrap">
+          <div id="blood-bar" class="blood-fill"></div>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Influência</span>
+        <strong id="influence-text">0</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Recursos</span>
+        <strong id="resources-text">0</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Distritos</span>
+        <strong id="districts-owned-text">0</strong>
+      </div>
+    </div>
+
+    <div class="hub-grid">
+      <aside class="panel panel-actions" id="panel-actions">
+        <h2>Ações da Noite</h2>
+        <p id="empty-actions-hint" class="empty-hint hidden">Seu sangue está esgotado. Aguarde a regeneração.</p>
+        <ul class="action-list">
+          <li>
+            <button type="button" id="btn-hunt" class="action-btn" data-action="hunt">
+              <span class="action-title">Caçar</span>
+              <span class="action-desc">Alimente-se e ganhe recursos</span>
+              <span class="action-meta" id="meta-hunt"></span>
+            </button>
+          </li>
+          <li>
+            <button type="button" id="btn-influence" class="action-btn" data-action="influence">
+              <span class="action-title">Aumentar Influência</span>
+              <span class="action-desc">Suborne, intimide, manipule</span>
+              <span class="action-meta" id="meta-influence"></span>
+            </button>
+          </li>
+        </ul>
+        <p class="panel-note" id="clan-passive-note"></p>
+      </aside>
+
+      <main class="panel panel-districts" id="panel-districts">
+        <h2>Distritos da Cidade</h2>
+        <p id="rival-status" class="rival-status" data-level="calm" aria-live="polite">
+          A cidade observa em silêncio…
+        </p>
+        <p id="empty-districts-hint" class="empty-hint hidden">Sua facção ainda não controla nenhum distrito. Ataque para conquistar.</p>
+        <ul id="district-list" class="district-list"></ul>
+      </main>
+
+      <aside class="panel panel-log" id="panel-log">
+        <h2>Crônicas da Noite</h2>
+        <ul id="event-log" class="event-log" aria-live="polite"></ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Escolha de facção/clã — primeira vez dentro do jogo -->
+  <div id="allegiance-overlay" class="tutorial-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="allegiance-title">
+    <div class="tutorial-panel allegiance-panel">
+      <p class="tutorial-step-indicator">Juramento</p>
+      <h2 id="allegiance-title">Escolha sua lealdade</h2>
+      <p class="tutorial-body">Você já conhece as facções e os clãs. Agora jure lealdade — isso define seus bônus e a guerra pelos distritos.</p>
+
+      <form id="form-allegiance" class="allegiance-form" autocomplete="off">
+        <label class="field">
+          <span>Facção</span>
+          <select id="select-faction" name="faction" required></select>
+        </label>
+        <label class="field">
+          <span>Clã</span>
+          <select id="select-clan" name="clan" required></select>
+        </label>
+        <p id="clan-bonus-hint" class="clan-hint" aria-live="polite"></p>
+        <button type="submit" class="btn btn-primary allegiance-submit">Confirmar lealdade</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="tutorial-overlay" class="tutorial-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+    <div class="tutorial-panel">
+      <p class="tutorial-step-indicator" id="tutorial-step-indicator">1 / 5</p>
+      <h2 id="tutorial-title">Bem-vindo à noite</h2>
+      <p id="tutorial-body" class="tutorial-body"></p>
+      <p id="tutorial-goal" class="tutorial-goal hidden"></p>
+      <div class="tutorial-actions">
+        <button type="button" id="btn-tutorial-skip" class="btn btn-ghost">Pular</button>
+        <button type="button" id="btn-tutorial-next" class="btn btn-primary">Próximo</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="js/game.js" defer></script>
+</body>
+</html>
